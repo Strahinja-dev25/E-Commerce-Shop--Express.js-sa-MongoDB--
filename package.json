@@ -1,0 +1,25 @@
+{
+  "name": "node-js-kurs-okruzenje",
+  "version": "1.0.0",
+  "description": "Node.js Guide",
+  "license": "ISC",
+  "author": "Strahinja Kovacevic",
+  "type": "commonjs",
+  "main": "app.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "nodemon app.js"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  },
+  "dependencies": {
+    "body-parser": "^2.3.0",
+    "ejs": "^6.0.1",
+    "express": "^5.2.1",
+    "mongodb": "^7.6.0",
+    "mongoose": "^9.9.5",
+    "mysql2": "^3.24.2",
+    "sequelize": "^6.37.8"
+  }
+}
