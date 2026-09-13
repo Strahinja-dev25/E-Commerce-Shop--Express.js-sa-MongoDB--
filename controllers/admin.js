@@ -1,7 +1,7 @@
 const Product = require('../models/product');
 
 exports.getAddProduct = (req, res, next) => {
-    res.render('admin/edit-product', {pageTitle: 'Add Product', path: '/admin/add-product', editing: false});
+    res.render('admin/edit-product', {pageTitle: 'Add Product', path: '/admin/add-product', editing: false, isAuthenticated: req.isLoggedIn});
 };
 
 exports.postAddProduct = (req, res, next) => {
@@ -33,7 +33,7 @@ exports.getEditProduct = (req, res, next) => {
                 console.log('Product not found!');
                 return res.redirect('/');
             }
-            res.render('admin/edit-product', {pageTitle: 'Edit Product', path: '/admin/edit-product', editing: editMode, product: product});
+            res.render('admin/edit-product', {pageTitle: 'Edit Product', path: '/admin/edit-product', editing: editMode, product: product, isAuthenticated: req.isLoggedIn});
         })
         .catch(err => console.log(err));
 };
@@ -64,7 +64,7 @@ exports.getProducts = (req, res, next) => {
         // .select('title price -_id')
         // .populate('userId', 'name')
         .then(products => {
-            res.render('admin/products', {prods: products, pageTitle: 'Admin Products', path: '/admin/products'});
+            res.render('admin/products', {prods: products, pageTitle: 'Admin Products', path: '/admin/products', isAuthenticated: req.isLoggedIn});
         })
         .catch(err => console.log(err));
 };
