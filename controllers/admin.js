@@ -1,7 +1,7 @@
 const Product = require('../models/product');
 
 exports.getAddProduct = (req, res, next) => {
-    res.render('admin/edit-product', {pageTitle: 'Add Product', path: '/admin/add-product', editing: false, isAuthenticated: req.isLoggedIn});
+    res.render('admin/edit-product', {pageTitle: 'Add Product', path: '/admin/add-product', editing: false, isAuthenticated: req.session.isLoggedIn});
 };
 
 exports.postAddProduct = (req, res, next) => {
@@ -10,7 +10,7 @@ exports.postAddProduct = (req, res, next) => {
     const description = req.body.description;
     const price = req.body.price;
 
-    const product = new Product({ title: title, price: price, description: description, imageUrl: imageUrl, userId: req.user });
+    const product = new Product({ title: title, price: price, description: description, imageUrl: imageUrl, userId: req.session.user });
     product.save()
         .then(result => {
             // console.log(result);
@@ -33,7 +33,7 @@ exports.getEditProduct = (req, res, next) => {
                 console.log('Product not found!');
                 return res.redirect('/');
             }
-            res.render('admin/edit-product', {pageTitle: 'Edit Product', path: '/admin/edit-product', editing: editMode, product: product, isAuthenticated: req.isLoggedIn});
+            res.render('admin/edit-product', {pageTitle: 'Edit Product', path: '/admin/edit-product', editing: editMode, product: product, isAuthenticated: req.session.isLoggedIn});
         })
         .catch(err => console.log(err));
 };
@@ -64,7 +64,7 @@ exports.getProducts = (req, res, next) => {
         // .select('title price -_id')
         // .populate('userId', 'name')
         .then(products => {
-            res.render('admin/products', {prods: products, pageTitle: 'Admin Products', path: '/admin/products', isAuthenticated: req.isLoggedIn});
+            res.render('admin/products', {prods: products, pageTitle: 'Admin Products', path: '/admin/products', isAuthenticated: req.session.isLoggedIn});
         })
         .catch(err => console.log(err));
 };
