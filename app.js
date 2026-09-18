@@ -53,20 +53,6 @@ app.use(errorController.getNotFound);
 
 mongoose.connect(MONGODB_URI)
     .then(result => {
-        User.findOne()
-            .then(user => {
-                if(!user) {
-                    const user = new User({
-                        name: 'Max',
-                        email: 'max@test.com',
-                        cart: {
-                            items: []
-                        }
-                    });
-                    user.save();
-                }
-            })
-            .catch(err => console.log(err));
         app.listen(3000);
     })
     .catch(err => console.log(err));
