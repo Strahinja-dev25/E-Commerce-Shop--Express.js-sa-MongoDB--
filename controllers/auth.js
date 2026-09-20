@@ -5,7 +5,7 @@ const User = require('../models/user');
 exports.getLogin = (req, res, next) => {
     // const isLoggedIn = req.get('Cookie').split('=')[1].trim() === 'true';
 
-    res.render('auth/login', { path: '/login', pageTitle: 'Login', isAuthenticated: false });
+    res.render('auth/login', { path: '/login', pageTitle: 'Login', errorMessage: req.flash('error') });
 };
 
 exports.postLogin = (req, res, next) => {
@@ -15,6 +15,7 @@ exports.postLogin = (req, res, next) => {
     User.findOne({ email: email })
         .then(user => {
             if(!user) {
+                req.flash('error', 'Invalid Email or Password');
                 return res.redirect('/login');
             }
 
@@ -39,7 +40,7 @@ exports.postLogin = (req, res, next) => {
 };
 
 exports.getSignup = (req, res, next) => {
-    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up', isAuthenticated: false });
+    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up' });
 }
 
 exports.postSignup = (req, res, next) => {
