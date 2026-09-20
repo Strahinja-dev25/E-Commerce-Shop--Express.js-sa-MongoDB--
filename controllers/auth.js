@@ -4,8 +4,14 @@ const User = require('../models/user');
 
 exports.getLogin = (req, res, next) => {
     // const isLoggedIn = req.get('Cookie').split('=')[1].trim() === 'true';
+    
+    const message = req.flash('error');
+    if(message.length > 0)
+        message = message[0];
+    else
+        message = null;
 
-    res.render('auth/login', { path: '/login', pageTitle: 'Login', errorMessage: req.flash('error') });
+    res.render('auth/login', { path: '/login', pageTitle: 'Login', errorMessage: message });
 };
 
 exports.postLogin = (req, res, next) => {
@@ -29,6 +35,7 @@ exports.postLogin = (req, res, next) => {
                             res.redirect('/');
                         });
                     }
+                    req.flash('error', 'Invalid Email or Password');
                     res.redirect('/login');
                 })
                 .catch(err => {
@@ -40,7 +47,13 @@ exports.postLogin = (req, res, next) => {
 };
 
 exports.getSignup = (req, res, next) => {
-    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up' });
+    const message = req.flash('error');
+    if(message.length > 0)
+        message = message[0];
+    else
+        message = null;
+    
+    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up', errorMessage: message });
 }
 
 exports.postSignup = (req, res, next) => {
@@ -51,6 +64,7 @@ exports.postSignup = (req, res, next) => {
     User.findOne({ email: email })
         .then(userDoc => {
             if(userDoc) {
+                req.flash('error', 'Email already exists, please pick a different one.');
                 return res.redirect('/signup');
             }
 
