@@ -4,7 +4,6 @@ const bcrypt = require('bcryptjs');
 // const nodemailer = require('nodemailer');
 
 const User = require('../models/user');
-const user = require('../models/user');
 
 // const transporter = nodemailer.createTransport({
 //   host: "sandbox.smtp.mailtrap.io",
