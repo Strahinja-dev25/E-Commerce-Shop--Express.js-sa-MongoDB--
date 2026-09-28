@@ -22,7 +22,7 @@ exports.getLogin = (req, res, next) => {
     else
         message = null;
 
-    res.render('auth/login', { path: '/login', pageTitle: 'Login', errorMessage: message });
+    res.render('auth/login', { path: '/login', pageTitle: 'Login', errorMessage: message, oldInput: { email: '', password: '' }, validationErrors: [] });
 };
 
 exports.postLogin = (req, res, next) => {
@@ -31,14 +31,13 @@ exports.postLogin = (req, res, next) => {
 
     const errors = validationResult(req);
     if(!errors.isEmpty()) {
-        return res.status(422).render('auth/login', { path: '/login', pageTitle: 'Login up', errorMessage: errors.array()[0].msg });
+        return res.status(422).render('auth/login', { path: '/login', pageTitle: 'Login up', errorMessage: errors.array()[0].msg, oldInput: { email: email, password: password }, validationErrors: errors.array() });
     }
 
     User.findOne({ email: email })
         .then(user => {
             if(!user) {
-                req.flash('error', 'Invalid Email or Password');
-                return res.redirect('/login');
+                return res.status(422).render('auth/login', { path: '/login', pageTitle: 'Login up', errorMessage: 'Invalid Email or Password', oldInput: { email: email, password: password }, validationErrors: [] });
             }
 
             bcrypt.compare(password, user.password)
@@ -51,8 +50,7 @@ exports.postLogin = (req, res, next) => {
                             res.redirect('/');
                         });
                     }
-                    req.flash('error', 'Invalid Email or Password');
-                    res.redirect('/login');
+                    return res.status(422).render('auth/login', { path: '/login', pageTitle: 'Login up', errorMessage: 'Invalid Email or Password', oldInput: { email: email, password: password }, validationErrors: [] });
                 })
                 .catch(err => {
                     console.log(err);
