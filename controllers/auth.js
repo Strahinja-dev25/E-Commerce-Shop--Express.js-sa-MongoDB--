@@ -69,7 +69,7 @@ exports.getSignup = (req, res, next) => {
     else
         message = null;
     
-    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up', errorMessage: message, oldInput: { email: "", password: "", confirmPassword: "" } });
+    res.render('auth/signup', { path: '/signup', pageTitle: 'Sign up', errorMessage: message, oldInput: { email: "", password: "", confirmPassword: "" }, validationErrors: [] });
 };
 
 exports.postSignup = (req, res, next) => {
@@ -79,7 +79,7 @@ exports.postSignup = (req, res, next) => {
 
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-        return res.status(422).render('auth/signup', { path: '/signup', pageTitle: 'Sign up', errorMessage: errors.array()[0].msg, oldInput: { email: email, password: password, confirmPassword: confirmPassword } });
+        return res.status(422).render('auth/signup', { path: '/signup', pageTitle: 'Sign up', errorMessage: errors.array()[0].msg, oldInput: { email: email, password: password, confirmPassword: confirmPassword }, validationErrors: errors.array() });
     }
 
     bcrypt.hash(password, 12)
