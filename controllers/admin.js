@@ -8,14 +8,20 @@ exports.getAddProduct = (req, res, next) => {
 
 exports.postAddProduct = (req, res, next) => {
     const title = req.body.title;
-    const imageUrl = req.body.imageUrl;
+    const image = req.file;
     const description = req.body.description;
     const price = req.body.price;
 
+    if(!image) {
+        return res.status(422).render('admin/edit-product', { pageTitle: 'Add Product', path: '/admin/add-product', editing: false, hasError: true, errorMessage: 'Attached file is not an image.', product: { title: title, price: price, description: description }, validationErrors: [] });
+    }
+
     const errors = validationResult(req);
     if(!errors.isEmpty()) {
-        return res.status(422).render('admin/edit-product', { pageTitle: 'Add Product', path: '/admin/add-product', editing: false, hasError: true, errorMessage: errors.array()[0].msg, product: { title: title, imageUrl: imageUrl, price: price, description: description }, validationErrors: errors.array() });
+        return res.status(422).render('admin/edit-product', { pageTitle: 'Add Product', path: '/admin/add-product', editing: false, hasError: true, errorMessage: errors.array()[0].msg, product: { title: title, price: price, description: description }, validationErrors: errors.array() });
     }
+
+    const imageUrl = image.path;
 
     const product = new Product({ title: title, price: price, description: description, imageUrl: imageUrl, userId: req.user });
     product.save()
@@ -60,13 +66,13 @@ exports.getEditProduct = (req, res, next) => {
 exports.postEditProduct = (req, res, next) => {
     const prodId = req.body.productId;
     const updatedTitle = req.body.title;
-    const updatedImageUrl = req.body.imageUrl;
+    const image = req.file;
     const updatedDesc = req.body.description;
     const updatedPrice = req.body.price;
 
     const errors = validationResult(req);
     if(!errors.isEmpty()) {
-        return res.status(422).render('admin/edit-product', { pageTitle: 'Add Product', path: '/admin/edit-product', editing: editMode, hasError: true, errorMessage: errors.array()[0].msg, product: { title: updatedTitle, imageUrl: updatedImageUrl, price: updatedPrice, description: updatedDesc, _id: prodId }, validationErrors: errors.array() });
+        return res.status(422).render('admin/edit-product', { pageTitle: 'Add Product', path: '/admin/edit-product', editing: editMode, hasError: true, errorMessage: errors.array()[0].msg, product: { title: updatedTitle, price: updatedPrice, description: updatedDesc, _id: prodId }, validationErrors: errors.array() });
     }
     
     Product.findById(prodId)
@@ -76,7 +82,9 @@ exports.postEditProduct = (req, res, next) => {
 
             product.title = updatedTitle;
             product.price = updatedPrice;
-            product.imageUrl = updatedImageUrl;
+            if(image) {
+                product.imageUrl = image.path;
+            }
             product.description = updatedDesc;
             return product.save()
                 .then(result => {
