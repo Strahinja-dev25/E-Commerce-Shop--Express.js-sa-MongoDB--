@@ -50,6 +50,7 @@ app.use(bodyParser.urlencoded({extended: false}));
 // 1.Multer je posrednik i parser za slike, storage odredjuje gde se i pod kojim imenom cuvaju fajlovi, fileFilter
 // 2.odredjuje dozvoljen format fajlova, a single('image') odredjuje da na svakom req samo jedan fajl moze i to unutar polja image
 app.use(multer({ storage: fileStorage, fileFilter: fileFilter }).single('image'));
+
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/images', express.static(path.join(__dirname, 'images')));
 
