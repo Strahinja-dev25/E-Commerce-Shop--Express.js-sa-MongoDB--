@@ -26,7 +26,7 @@ const fileStorage = multer.diskStorage({
         cb(null, 'images');
     },
     filename: (req, file, cb) => {
-        cb(null, new Date().toISOString() + '-' + file.originalname);
+        cb(null, new Date().toISOString().replace(/:/g, '-') + '-' + file.originalname);
     }
 });
 
@@ -47,8 +47,12 @@ const authRoutes = require('./routes/auth');
 // Only for parsing forms with all data that can be parset to text (no images, files or anything can be parsed here)
 app.use(bodyParser.urlencoded({extended: false}));
 // For parsing files and text from forms at the same time
+// 1.Multer je posrednik i parser za slike, storage odredjuje gde se i pod kojim imenom cuvaju fajlovi, fileFilter
+// 2.odredjuje dozvoljen format fajlova, a single('image') odredjuje da na svakom req samo jedan fajl moze i to unutar polja image
 app.use(multer({ storage: fileStorage, fileFilter: fileFilter }).single('image'));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/images', express.static(path.join(__dirname, 'images')));
+
 app.use(session({ 
     secret: '7c8f92a3e6b45d31d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e5f6a7b8c9d0e1f2',
     resave: false,
@@ -91,7 +95,9 @@ app.get('/500', errorController.get500);
 app.use(errorController.getNotFound);
 
 app.use((error, req, res, next) => {
-    res.status(500).render('500', {pageTitle: 'Error', path: '/500', isAuthenticated: req.session.isLoggedIn});
+    console.error("STVARNA GREŠKA KOJA SE DESILA:", error);
+
+    res.status(500).render('500', {pageTitle: 'Error', path: '/500', isAuthenticated: req.session?.isLoggedIn || false});
 
     // res.redirect('/500');
 });
