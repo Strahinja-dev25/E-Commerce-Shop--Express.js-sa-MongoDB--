@@ -1,0 +1,24 @@
+# Zavisnosti (Dependencies)
+**/node_modules/**
+node_modules/**
+node_modules/
+jspm_packages/
+
+# Logovi
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Fajlovi sa osetljivim podacima (Lozinke, API ključevi)
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Operativni sistem (Sistemski fajlovi)
+.DS_Store
+Thumbs.db
+node_modules
