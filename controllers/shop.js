@@ -7,10 +7,21 @@ const Product = require('../models/product');
 const Order = require('../models/order');
 const { generateInvoiceStructure } = require('../utils/invoice-generator');
 
+const ITEMS_PER_PAGE = 1;
+
 exports.getProducts = (req, res, next) => {
-    Product.find()
+    const page = +req.query.page || 1;
+    let totalItems;
+
+    Product.find().countDocuments()
+        .then(numProducts => {
+            totalItems = numProducts;
+            return Product.find()
+                .skip((page - 1) * ITEMS_PER_PAGE) // Ovo preskace i vraca prvih x rezultata
+                .limit(ITEMS_PER_PAGE); // Ogranicava broj rezultata na x, ono koliko mi stavimo toliko ce da vrati maksimalno rezultata
+        })
         .then(products => {
-            res.render('shop/product-list', {prods: products, pageTitle: 'All Products', path: '/products'});
+            res.render('shop/product-list', {prods: products, pageTitle: 'All Products', path: '/products', currentPage: page, hasNextPage: ITEMS_PER_PAGE * page < totalItems, hasPreviousPage: page > 1, nextPage: page + 1, previousPage: page - 1, lastPage: Math.ceil(totalItems / ITEMS_PER_PAGE)});
         })
         .catch(err => {
             const error = new Error(err);
@@ -34,9 +45,18 @@ exports.getProduct = (req, res, next) => {
 };
 
 exports.getIndex = (req, res, next) => {
-    Product.find()
+    const page = +req.query.page || 1;
+    let totalItems;
+
+    Product.find().countDocuments()
+        .then(numProducts => {
+            totalItems = numProducts;
+            return Product.find()
+                .skip((page - 1) * ITEMS_PER_PAGE) // Ovo preskace i vraca prvih x rezultata
+                .limit(ITEMS_PER_PAGE); // Ogranicava broj rezultata na x, ono koliko mi stavimo toliko ce da vrati maksimalno rezultata
+        })
         .then(products => {
-            res.render('shop/index', {prods: products, pageTitle: 'Shop', path: '/'});
+            res.render('shop/index', {prods: products, pageTitle: 'Shop', path: '/', currentPage: page, hasNextPage: ITEMS_PER_PAGE * page < totalItems, hasPreviousPage: page > 1, nextPage: page + 1, previousPage: page - 1, lastPage: Math.ceil(totalItems / ITEMS_PER_PAGE)});
         })
         .catch(err => {
             const error = new Error(err);
