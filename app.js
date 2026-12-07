@@ -1,3 +1,5 @@
+require('dotenv').config();
+
 const path = require('path');
 
 const express = require('express');
@@ -11,8 +13,6 @@ const multer = require('multer');
 
 const errorController = require('./controllers/error');
 const User = require('./models/user');
-
-const MONGODB_URI = 'mongodb+srv://str4l3dev16_db_user:NwezqULLqAt0JYHv@moje-baze-podataka.fbccqlp.mongodb.net/shop?appName=Moje-Baze-Podataka';
 
 const app = express();
 const store = new MongoDBStore({
@@ -96,15 +96,15 @@ app.get('/500', errorController.get500);
 app.use(errorController.getNotFound);
 
 app.use((error, req, res, next) => {
-    console.error("STVARNA GREŠKA KOJA SE DESILA:", error);
+    console.error("Greska:", error);
 
     res.status(500).render('500', {pageTitle: 'Error', path: '/500', isAuthenticated: req.session?.isLoggedIn || false});
 
     // res.redirect('/500');
 });
 
-mongoose.connect(MONGODB_URI)
+mongoose.connect(process.env.MONGODB_URI)
     .then(result => {
-        app.listen(3000);
+        app.listen(process.env.PORT || 3000);
     })
     .catch(err => console.log(err));
